@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1785932919773,
+      "tag": "0000_jittery_sebastian_shaw",
+      "breakpoints": true
+    }
+  ]
+}

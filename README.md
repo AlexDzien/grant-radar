@@ -2,7 +2,7 @@
 
 Dashboard for finding and qualifying Polish AI and digital projects from funding records.
 
-**Zakres publiczny:** Studium przypadku aplikacji.
+**Zakres publiczny:** aplikacja GrantRadar z lokalną bazą D1 i fikcyjnymi rekordami startowymi.
 
 ## Problem
 
@@ -19,6 +19,19 @@ GrantRadar zbiera dane o projektach grantowych, żeby zespół mógł rozpoznać
 
 React, TypeScript, Vinext, API HTTP, Node.js, Cloudflare D1 i Drizzle.
 
-## Co można sprawdzić
+## Uruchomienie lokalne
 
-Plik `schema.ts` przedstawia model leadów i przebiegów skanowania. Zestawy wyników, identyfikatory firm i konfiguracja konta pozostają w środowisku roboczym.
+Wymagania: Node.js 22.13+ i npm.
+
+```bash
+npm ci
+npm run build
+npm run db:local
+npm run start:local
+```
+
+Otwórz adres wypisany przez Wrangler. Baza działa lokalnie w `.wrangler/state`. Kompilacja, migracja i zwykłe otwarcie panelu korzystają z fikcyjnych danych. Dopiero użycie opcji **Uruchom skan** wywołuje publiczne źródło CORDIS. W panelu można też zaimportować własny plik JSON z wcześniej przygotowanymi wynikami.
+
+## Co zostało sprawdzone
+
+Próba lokalna objęła kompilację, migrację D1, renderowanie panelu, odczyt rekordów demonstracyjnych i zapis zmienionego etapu przez API. Zestawy wyników, identyfikatory firm i konfiguracja konta z projektu źródłowego pozostają poza wydaniem demonstracyjnym.
