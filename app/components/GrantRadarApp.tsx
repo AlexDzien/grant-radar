@@ -328,7 +328,7 @@ export function GrantRadarApp() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
+      <aside id="workspace-navigation" className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
         <div className="brand-row">
           <div className="brand-mark"><ScanSearch size={20} strokeWidth={2.4} /></div>
           <div><div className="brand-name">GrantRadar</div><div className="brand-sub">AI & digital leads</div></div>
@@ -341,6 +341,7 @@ export function GrantRadarApp() {
             <button
               key={item.id}
               className={`nav-item ${activeView === item.id ? "active" : ""}`}
+              aria-current={activeView === item.id ? "page" : undefined}
               onClick={() => { setActiveView(item.id); setMobileNav(false); }}
             >
               <item.icon size={18} /><span>{item.label}</span>
@@ -349,7 +350,7 @@ export function GrantRadarApp() {
           ))}
           <div className="nav-caption nav-caption-spaced">SYSTEM</div>
           {navItems.slice(4).map((item) => (
-            <button key={item.id} className={`nav-item ${activeView === item.id ? "active" : ""}`} onClick={() => { setActiveView(item.id); setMobileNav(false); }}>
+            <button key={item.id} className={`nav-item ${activeView === item.id ? "active" : ""}`} aria-current={activeView === item.id ? "page" : undefined} onClick={() => { setActiveView(item.id); setMobileNav(false); }}>
               <item.icon size={18} /><span>{item.label}</span>
             </button>
           ))}
@@ -357,12 +358,12 @@ export function GrantRadarApp() {
 
         <div className="sidebar-status">
           <div className="status-icon"><Zap size={16} /></div>
-          <div><strong>Automatyzacja aktywna</strong><span>CORDIS API gotowe</span></div>
-          <span className="live-dot" aria-label="Online" />
+          <div><strong>Tryb demonstracyjny</strong><span>Źródło skanów: CORDIS</span></div>
+          <span className="live-dot" aria-hidden="true" />
         </div>
         <div className="sidebar-user">
-          <div className="avatar">ŁK</div>
-          <div><strong>Łukasz</strong><span>Administrator</span></div>
+          <div className="avatar" aria-hidden="true">DE</div>
+          <div><strong>Użytkownik demo</strong><span>Administrator</span></div>
           <ChevronRight size={16} />
         </div>
       </aside>
@@ -372,12 +373,12 @@ export function GrantRadarApp() {
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left">
-            <button className="icon-button menu-button" onClick={() => setMobileNav(true)} aria-label="Otwórz menu"><Menu size={20} /></button>
+            <button className="icon-button menu-button" onClick={() => setMobileNav(true)} aria-label="Otwórz menu" aria-controls="workspace-navigation" aria-expanded={mobileNav}><Menu size={20} /></button>
             <span className="crumb-muted">GrantRadar</span><ChevronRight size={14} /><strong>{title}</strong>
           </div>
           <div className="topbar-actions">
             <button className="icon-button notification-button" aria-label="Powiadomienia"><Bell size={18} /><span /></button>
-            <div className="top-avatar">ŁK</div>
+            <div className="top-avatar" aria-hidden="true">DE</div>
           </div>
         </header>
 

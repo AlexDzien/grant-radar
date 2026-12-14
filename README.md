@@ -4,6 +4,14 @@ Dashboard for finding and qualifying Polish AI and digital projects from funding
 
 **Zakres publiczny:** aplikacja GrantRadar z lokalną bazą D1 i fikcyjnymi rekordami startowymi.
 
+## Zrzuty ekranu
+
+Zrzuty pochodzą z lokalnej aplikacji uruchomionej na danych demonstracyjnych.
+
+![Pulpit GrantRadar z liczbą projektów, etapami przetwarzania i tabelą dwóch fikcyjnych firm.](docs/images/grant-radar-dashboard.png)
+
+![Karta fikcyjnej firmy z punktacją, finansowaniem, odnośnikami do źródeł i etapem kwalifikacji.](docs/images/grant-radar-record.png)
+
 ## Problem
 
 GrantRadar zbiera dane o projektach grantowych, żeby zespół mógł rozpoznać firmy i projekty powiązane z AI lub cyfryzacją oraz wrócić do oficjalnego źródła.
