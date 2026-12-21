@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { ensureSeedData } from "../../../db/seed";
 import { leads, scans } from "../../../db/schema";
+import type { ScanListResponse, ScanResponse } from "../contracts";
 
 export const runtime = "edge";
 
@@ -39,7 +40,7 @@ LIMIT ${limit}`;
 export async function GET() {
   await ensureSeedData();
   const rows = await getDb().select().from(scans).orderBy(desc(scans.startedAt)).limit(12);
-  return Response.json({ scans: rows });
+  return Response.json({ scans: rows } satisfies ScanListResponse);
 }
 
 export async function POST(request: Request) {
@@ -122,7 +123,7 @@ export async function POST(request: Request) {
         completedAt: new Date().toISOString(),
       })
       .where(eq(scans.id, scan.id));
-    return Response.json({ discovered: bindings.length, imported });
+    return Response.json({ discovered: bindings.length, imported } satisfies ScanResponse);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Skan nie powiódł się";
     await db

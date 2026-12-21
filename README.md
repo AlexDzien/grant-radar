@@ -42,4 +42,8 @@ Otwórz adres wypisany przez Wrangler. Baza działa lokalnie w `.wrangler/state`
 
 ## Co zostało sprawdzone
 
+Polecenie `npm test` kompiluje aplikację, generuje lokalne typy Cloudflare Worker i sprawdza TypeScript. `npm run lint` sprawdza kod źródłowy.
+
+Sprawdzono lokalnie import JSON, odczyt bazy i historii, zapis etapu z interfejsu oraz odpowiedzi API 400 dla nieprawidłowych danych i 404 dla brakującego rekordu.
+
 Próba lokalna objęła kompilację, migrację D1, renderowanie panelu, odczyt rekordów demonstracyjnych i zapis zmienionego etapu przez API. Zestawy wyników, identyfikatory firm i konfiguracja konta z projektu źródłowego pozostają poza wydaniem demonstracyjnym.

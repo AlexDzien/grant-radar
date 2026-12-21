@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "../../../db";
 import { ensureSeedData } from "../../../db/seed";
 import { leads } from "../../../db/schema";
+import type { ImportResponse, LeadListResponse } from "../contracts";
 
 export const runtime = "edge";
 
@@ -18,7 +19,7 @@ export async function GET() {
       .select()
       .from(leads)
       .orderBy(desc(leads.score), desc(leads.discoveredAt));
-    return Response.json({ leads: rows });
+    return Response.json({ leads: rows } satisfies LeadListResponse);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Nie udało się pobrać leadów";
     return Response.json({ error: message }, { status: 500 });
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
     }
 
     const rows = await db.select().from(leads).where(eq(leads.stage, "nowy"));
-    return Response.json({ imported, newLeads: rows.length }, { status: 201 });
+    return Response.json({ imported, newLeads: rows.length } satisfies ImportResponse, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Import nie powiódł się";
     return Response.json({ error: message }, { status: 500 });

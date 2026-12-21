@@ -36,39 +36,15 @@ import {
   Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-type Lead = {
-  id: number;
-  companyName: string;
-  nip: string | null;
-  email: string | null;
-  emailStatus: string;
-  website: string | null;
-  projectName: string;
-  projectRef: string;
-  program: string;
-  grantAmount: number;
-  currency: string;
-  source: string;
-  sourceUrl: string;
-  emailSourceUrl: string | null;
-  region: string;
-  topic: string;
-  score: number;
-  stage: string;
-  consentStatus: string;
-  discoveredAt: string;
-};
-
-type Scan = {
-  id: number;
-  source: string;
-  status: string;
-  discovered: number;
-  imported: number;
-  message: string | null;
-  startedAt: string;
-};
+import type {
+  Lead,
+  Scan,
+  LeadListResponse,
+  ScanListResponse,
+  LeadUpdateResponse,
+  ImportResponse,
+  ScanResponse,
+} from "../api/contracts";
 
 type View = "dashboard" | "leads" | "sources" | "automation" | "settings";
 
@@ -159,6 +135,20 @@ function csvCell(value: unknown) {
   return `"${String(value ?? "").replaceAll('"', '""')}"`;
 }
 
+async function readJson<T extends object>(response: Response, fallback: string): Promise<T> {
+  const payload: unknown = await response.json().catch(() => null);
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    throw new Error(fallback);
+  }
+  if (!response.ok) {
+    const message = "error" in payload && typeof payload.error === "string"
+      ? payload.error
+      : fallback;
+    throw new Error(message);
+  }
+  return payload as T;
+}
+
 export function GrantRadarApp() {
   const [activeView, setActiveView] = useState<View>("dashboard");
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -188,11 +178,12 @@ export function GrantRadarApp() {
         fetch("/api/leads", { cache: "no-store" }),
         fetch("/api/scans", { cache: "no-store" }),
       ]);
-      const leadPayload = await leadResponse.json();
-      const scanPayload = await scanResponse.json();
-      if (!leadResponse.ok) throw new Error(leadPayload.error ?? "Błąd bazy leadów");
+      const leadPayload = await readJson<LeadListResponse>(leadResponse, "Błąd bazy leadów");
       setLeads(leadPayload.leads ?? []);
-      if (scanResponse.ok) setScans(scanPayload.scans ?? []);
+      if (scanResponse.ok) {
+        const scanPayload = await readJson<ScanListResponse>(scanResponse, "Błąd historii skanów");
+        setScans(scanPayload.scans ?? []);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Nie udało się pobrać danych");
     } finally {
@@ -235,8 +226,7 @@ export function GrantRadarApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ source: "cordis" }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "Skan nie powiódł się");
+      const payload = await readJson<ScanResponse>(response, "Skan nie powiódł się");
       showToast(`Skan zakończony: ${payload.imported} rekordów zsynchronizowanych`);
       setScanModal(false);
       await loadData();
@@ -248,19 +238,19 @@ export function GrantRadarApp() {
   }
 
   async function updateLead(id: number, values: Partial<Pick<Lead, "stage" | "consentStatus">>) {
-    const response = await fetch(`/api/leads/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
-    });
-    if (!response.ok) {
-      showToast("Nie udało się zapisać zmiany");
-      return;
+    try {
+      const response = await fetch(`/api/leads/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const payload = await readJson<LeadUpdateResponse>(response, "Nie udało się zapisać zmiany");
+      setLeads((current) => current.map((lead) => (lead.id === id ? payload.lead : lead)));
+      setDrawerLead((current) => (current?.id === id ? payload.lead : current));
+      showToast("Status został zapisany");
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : "Nie udało się zapisać zmiany");
     }
-    const payload = await response.json();
-    setLeads((current) => current.map((lead) => (lead.id === id ? payload.lead : lead)));
-    setDrawerLead((current) => (current?.id === id ? payload.lead : current));
-    showToast("Status został zapisany");
   }
 
   function toggleSelected(id: number) {
@@ -315,8 +305,7 @@ export function GrantRadarApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ leads: rows }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "Import nie powiódł się");
+      const payload = await readJson<ImportResponse>(response, "Import nie powiódł się");
       showToast(`Zaimportowano ${payload.imported} rekordów`);
       await loadData();
     } catch (cause) {
